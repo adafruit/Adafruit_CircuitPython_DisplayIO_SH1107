@@ -8,8 +8,11 @@ background, a smaller black rectangle, miscellaneous stuff and some white text.
 
 """
 
+import sys
+
 import board
 import displayio
+import supervisor
 import terminalio
 
 # can try import bitmap_label below for alternative
@@ -18,7 +21,11 @@ from i2cdisplaybus import I2CDisplayBus
 
 import adafruit_displayio_sh1107
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 # oled_reset = board.D9
 
 # Use for I2C
@@ -32,6 +39,9 @@ HEIGHT = 64
 BORDER = 2
 
 display = adafruit_displayio_sh1107.SH1107(display_bus, width=WIDTH, height=HEIGHT)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 # Make the display context
 splash = displayio.Group()
