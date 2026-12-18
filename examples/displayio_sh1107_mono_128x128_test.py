@@ -7,8 +7,11 @@ Based on example by Mark Roberts (mdroberts1243).
 This example writes text to the display, and draws a series of squares and a rectangle.
 """
 
+import sys
+
 import board
 import displayio
+import supervisor
 
 # from fourwire import FourWire
 import terminalio
@@ -17,7 +20,11 @@ from i2cdisplaybus import I2CDisplayBus
 
 from adafruit_displayio_sh1107 import SH1107, DISPLAY_OFFSET_ADAFRUIT_128x128_OLED_5297
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 # For I2C
 i2c = board.I2C()  # uses board.SCL and board.SDA
@@ -44,6 +51,9 @@ display = SH1107(
     display_offset=DISPLAY_OFFSET_ADAFRUIT_128x128_OLED_5297,
     rotation=ROTATION,
 )
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 # Make the display context
 splash = displayio.Group()

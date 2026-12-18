@@ -7,15 +7,21 @@ Conway's game of life.
 """
 
 import random
+import sys
 import time
 
 import board
 import displayio
+import supervisor
 from i2cdisplaybus import I2CDisplayBus
 
 import adafruit_displayio_sh1107
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 
 def apply_life_rule(old, new):
@@ -100,6 +106,9 @@ display_bus = I2CDisplayBus(i2c, device_address=0x3C)
 WIDTH = 128
 HEIGHT = 64
 display = adafruit_displayio_sh1107.SH1107(display_bus, width=WIDTH, height=HEIGHT)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 SCALE = 2  # scale up for the small OLED pixels!
 
